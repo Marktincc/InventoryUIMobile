@@ -9,7 +9,7 @@ import io.ktor.http.*
 
 object ProductRepository {
 
-    private const val BASE_URL = "http://192.168.1.13:8080/productos"
+    private const val BASE_URL = "http://192.168.1.11:8080/productos"
 
     suspend fun getAllProducts(token: String): List<Product> {
         return ApiClient.client.get("$BASE_URL/getAllPrueba") {

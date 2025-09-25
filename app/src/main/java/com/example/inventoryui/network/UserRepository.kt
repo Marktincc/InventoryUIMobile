@@ -10,7 +10,7 @@ import io.ktor.http.*
 
 object UserRepository {
     private const val TAG = "UserRepository"
-    private const val BASE_URL = "http://192.168.1.13:8080"
+    private const val BASE_URL = "http://192.168.1.11:8080"
 
     suspend fun login(correo: String, password: String): Result<LoginResponse> {
         return try {

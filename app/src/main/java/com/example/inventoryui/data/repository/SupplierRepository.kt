@@ -7,7 +7,7 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 
 object SupplierRepository {
-    private const val BASE_URL = "http://192.168.1.13:8080/proveedores"
+    private const val BASE_URL = "http://192.168.1.11:8080/proveedores"
 
     suspend fun getAllSuppliers(token: String): List<Supplier> {
         return ApiClient.client.get("$BASE_URL/getAll") {

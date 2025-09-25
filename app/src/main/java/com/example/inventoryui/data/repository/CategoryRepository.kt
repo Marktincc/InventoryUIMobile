@@ -7,7 +7,7 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 
 object CategoryRepository {
-    private const val BASE_URL = "http://192.168.1.13:8080/categorias"
+    private const val BASE_URL = "http://192.168.1.11:8080/categorias"
 
     suspend fun getAllCategories(token: String): List<Category> {
         return ApiClient.client.get("$BASE_URL/getAll") {
