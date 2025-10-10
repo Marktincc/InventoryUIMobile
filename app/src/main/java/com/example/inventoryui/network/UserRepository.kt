@@ -1,6 +1,8 @@
 package com.example.inventoryui.network
 
+import android.content.Context
 import android.util.Log
+import com.example.inventoryui.data.SessionManager
 import com.example.inventoryui.model.LoginRequest
 import com.example.inventoryui.model.LoginResponse
 import io.ktor.client.call.*
@@ -10,11 +12,10 @@ import io.ktor.http.*
 
 object UserRepository {
     private const val TAG = "UserRepository"
-    private const val BASE_URL = "http://192.168.1.11:8080"
 
-    suspend fun login(correo: String, password: String): Result<LoginResponse> {
+    suspend fun login(context: Context, correo: String, password: String): Result<LoginResponse> {
         return try {
-            val response: HttpResponse = ApiClient.client.post("$BASE_URL/usuarios/login") {
+            val response: HttpResponse = ApiClient.client.post("${ApiClient.BASE_URL}/usuarios/login") {
                 contentType(ContentType.Application.Json)
                 setBody(LoginRequest(correo, password))
             }
@@ -23,7 +24,8 @@ object UserRepository {
 
             val body: LoginResponse = response.body<LoginResponse>()
 
-            if (response.status.value in 200..299) {
+            if (response.status.value in 200..299 && body.token != null) {
+                SessionManager.saveToken(context, body.token)
                 Result.success(body)
             } else {
                 Result.failure(Exception(body.message ?: "Error HTTP ${response.status}"))

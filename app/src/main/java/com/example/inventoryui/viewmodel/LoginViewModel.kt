@@ -24,6 +24,10 @@ class LoginViewModel(private val appContext: Context) : ViewModel() {
         _uiState.value = _uiState.value.copy(password = password)
     }
 
+    fun onDateChange(timestamp: Long) {
+        _uiState.value = _uiState.value.copy(selectedDate = timestamp)
+    }
+
     fun login(onSuccess: () -> Unit) {
         val correo = _uiState.value.correo
         val password = _uiState.value.password
@@ -36,7 +40,7 @@ class LoginViewModel(private val appContext: Context) : ViewModel() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
 
-            val result = UserRepository.login(correo, password)
+            val result = UserRepository.login(appContext, correo, password)
             result.onSuccess { response ->
                 if (!response.token.isNullOrEmpty()) {
                     _uiState.value = _uiState.value.copy(
@@ -44,8 +48,8 @@ class LoginViewModel(private val appContext: Context) : ViewModel() {
                         success = true,
                         token = response.token
                     )
-                    // Guardar token
-                    SessionManager.saveToken(appContext, response.token)
+                    // Guardar fecha
+                    SessionManager.saveLoginDate(appContext, _uiState.value.selectedDate)
                     onSuccess()
                 } else {
                     _uiState.value = _uiState.value.copy(

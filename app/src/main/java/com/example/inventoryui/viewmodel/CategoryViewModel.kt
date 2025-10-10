@@ -1,69 +1,68 @@
 package com.example.inventoryui.viewmodel
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.inventoryui.data.SessionManager
 import com.example.inventoryui.data.repository.CategoryRepository
 import com.example.inventoryui.model.Category
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class CategoryViewModel(private val appContext: Context) : ViewModel() {
+class CategoryViewModel(private val repository: CategoryRepository) : ViewModel() {
     private val _categories = MutableStateFlow<List<Category>>(emptyList())
     val categories = _categories.asStateFlow()
 
-    private var token: String? = null
+    private val _selectedCategory = MutableStateFlow<Category?>(null)
+    val selectedCategory: StateFlow<Category?> = _selectedCategory
 
     init {
-        viewModelScope.launch {
-            SessionManager.getToken(appContext).collect {
-                token = it
-                if (!token.isNullOrEmpty()) {
-                    loadCategories()
-                }
-            }
-        }
+        loadCategories()
     }
 
     fun loadCategories() {
         viewModelScope.launch {
-            token?.let {
-                try {
-                    val result = CategoryRepository.getAllCategories(it)
-                    _categories.value = result
-                } catch (e: Exception) {
-                    // Manejar el error
-                }
+            try {
+                _categories.value = repository.getCategories()
+            } catch (e: Exception) {
+                // Manejar el error
             }
         }
     }
 
-    fun createCategory(name: String, onSuccess: () -> Unit) {
+    fun loadCategory(id: Long) {
         viewModelScope.launch {
-            token?.let {
-                try {
-                    CategoryRepository.createCategory(it, Category(name = name))
-                    loadCategories()
-                    onSuccess()
-                } catch (e: Exception) {
-                    // Manejar el error
-                }
+            try {
+                _selectedCategory.value = repository.getCategory(id)
+            } catch (e: Exception) {
+                // Manejar el error
+                _selectedCategory.value = null
             }
         }
     }
 
-    fun deleteCategory(id: Int, onSuccess: () -> Unit) {
+    fun clearSelectedCategory() {
+        _selectedCategory.value = null
+    }
+
+    fun createCategory(category: Category) {
         viewModelScope.launch {
-            token?.let {
-                try {
-                    CategoryRepository.deleteCategory(it, id)
-                    loadCategories()
-                    onSuccess()
-                } catch (e: Exception) {
-                    // Manejar el error
-                }
+            try {
+                repository.createCategory(category)
+                loadCategories()
+            } catch (e: Exception) {
+                // Manejar el error
+            }
+        }
+    }
+
+    fun deleteCategory(id: Long) {
+        viewModelScope.launch {
+            try {
+                repository.deleteCategory(id)
+                loadCategories()
+            } catch (e: Exception) {
+                // Manejar el error
             }
         }
     }

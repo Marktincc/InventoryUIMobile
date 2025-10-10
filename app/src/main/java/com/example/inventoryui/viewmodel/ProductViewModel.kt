@@ -1,96 +1,91 @@
 package com.example.inventoryui.viewmodel
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.inventoryui.data.SessionManager
 import com.example.inventoryui.data.repository.ProductRepository
 import com.example.inventoryui.model.Product
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class ProductViewModel(private val appContext: Context) : ViewModel() {
+class ProductViewModel(private val repository: ProductRepository) : ViewModel() {
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
     
     private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products = _products.asStateFlow()
 
-    private var token: String? = null
+    private val _selectedProduct = MutableStateFlow<Product?>(null)
+    val selectedProduct: StateFlow<Product?> = _selectedProduct
 
     init {
-        viewModelScope.launch {
-            SessionManager.getToken(appContext).collect { newToken ->
-                token = newToken
-                if (!token.isNullOrEmpty()) {
-                    loadProducts()
-                }
-            }
-        }
+        loadProducts()
     }
 
     fun loadProducts() {
         viewModelScope.launch {
-            token?.let { currentToken ->
-                try {
-                    val result = ProductRepository.getAllProducts(currentToken)
-                    _products.value = result
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    _products.value = emptyList()
-                    _error.value = e.message ?: "Error al cargar los productos"
-                }
+            try {
+                _products.value = repository.getProducts()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _products.value = emptyList()
+                _error.value = e.message ?: "Error al cargar los productos"
             }
         }
     }
 
-    fun clearError() {
-        _error.value = null
+    fun loadProduct(id: Long) {
+        viewModelScope.launch {
+            try {
+                _selectedProduct.value = repository.getProduct(id)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _error.value = e.message ?: "Error al cargar el producto"
+                _selectedProduct.value = null
+            }
+        }
+    }
+
+    fun clearSelectedProduct() {
+        _selectedProduct.value = null
     }
 
     fun updateProduct(id: Long, product: Product) {
         viewModelScope.launch {
-            token?.let { currentToken ->
-                try {
-                    ProductRepository.updateProduct(currentToken, id, product.copy(id = id))
-                    loadProducts()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    _error.value = e.message ?: "Error al actualizar el producto"
-                }
+            try {
+                repository.updateProduct(id, product)
+                loadProducts()
+                _selectedProduct.value = product.copy(id = id) // Update selected product in ViewModel
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _error.value = e.message ?: "Error al actualizar el producto"
             }
         }
     }
 
     fun createProduct(product: Product) {
         viewModelScope.launch {
-            token?.let { currentToken ->
-                try {
-                    ProductRepository.createProduct(currentToken, product)
-                    loadProducts()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    _error.value = e.message ?: "Error al crear el producto"
-                }
+            try {
+                repository.createProduct(product)
+                loadProducts()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _error.value = e.message ?: "Error al crear el producto"
             }
         }
     }
 
     fun deleteProduct(id: Long) {
         viewModelScope.launch {
-            token?.let { currentToken ->
-                try {
-                    ProductRepository.deleteProduct(currentToken, id)
-                    loadProducts()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    _error.value = e.message ?: "Error al eliminar el producto"
-                }
+            try {
+                repository.deleteProduct(id)
+                loadProducts()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _error.value = e.message ?: "Error al eliminar el producto"
             }
         }
     }
 
 }
-

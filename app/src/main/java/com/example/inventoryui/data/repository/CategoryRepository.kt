@@ -1,45 +1,30 @@
 package com.example.inventoryui.data.repository
 
+import android.content.Context
 import com.example.inventoryui.model.Category
 import com.example.inventoryui.network.ApiClient
-import io.ktor.client.call.body
-import io.ktor.client.request.*
-import io.ktor.http.*
 
-object CategoryRepository {
-    private const val BASE_URL = "http://192.168.1.11:8080/categorias"
+class CategoryRepository(context: Context) {
 
-    suspend fun getAllCategories(token: String): List<Category> {
-        return ApiClient.client.get("$BASE_URL/getAll") {
-            headers {
-                append(HttpHeaders.Authorization, "Bearer $token")
-            }
-        }.body()
+    private val apiService = ApiClient.getApiService(context)
+
+    suspend fun getCategories(): List<Category> {
+        return apiService.getCategories()
     }
 
-    suspend fun getCategoryById(token: String, id: Int): Category {
-        return ApiClient.client.get("$BASE_URL/getById/$id") {
-            headers {
-                append(HttpHeaders.Authorization, "Bearer $token")
-            }
-        }.body()
+    suspend fun getCategory(id: Long): Category {
+        return apiService.getCategory(id)
     }
 
-    suspend fun createCategory(token: String, category: Category): Category {
-        return ApiClient.client.post("$BASE_URL/create") {
-            contentType(ContentType.Application.Json)
-            setBody(category)
-            headers {
-                append(HttpHeaders.Authorization, "Bearer $token")
-            }
-        }.body()
+    suspend fun createCategory(category: Category) {
+        apiService.createCategory(category)
     }
 
-    suspend fun deleteCategory(token: String, id: Int) {
-        ApiClient.client.delete("$BASE_URL/delete/$id") {
-            headers {
-                append(HttpHeaders.Authorization, "Bearer $token")
-            }
-        }
+    suspend fun updateCategory(id: Long, category: Category) {
+        apiService.updateCategory(id, category)
+    }
+
+    suspend fun deleteCategory(id: Long) {
+        apiService.deleteCategory(id)
     }
 }

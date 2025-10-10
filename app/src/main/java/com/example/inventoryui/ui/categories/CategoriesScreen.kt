@@ -52,7 +52,7 @@ fun CategoriesScreen(
                 CategoryRow(
                     category = category,
                     onClick = { onCategoryClick(category) },
-                    onDelete = { viewModel.deleteCategory(category.id) {} }
+                    onDelete = { viewModel.deleteCategory(category.id!!.toLong()) }
                 )
                 Divider()
             }
@@ -74,10 +74,9 @@ fun CategoriesScreen(
                 TextButton(
                     onClick = {
                         if (categoryNameInput.isNotBlank()) {
-                            viewModel.createCategory(categoryNameInput) {
-                                showAddDialog = false
-                                categoryNameInput = ""
-                            }
+                            viewModel.createCategory(Category(id = null, name = categoryNameInput))
+                            showAddDialog = false
+                            categoryNameInput = ""
                         }
                     }
                 ) {

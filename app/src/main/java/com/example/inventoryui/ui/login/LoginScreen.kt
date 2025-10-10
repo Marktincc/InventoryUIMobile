@@ -3,6 +3,7 @@ package com.example.inventoryui.ui.login
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -10,24 +11,23 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.inventoryui.viewmodel.LoginViewModel
 import com.example.inventoryui.viewmodel.LoginViewModelFactory
+import java.text.SimpleDateFormat
+import java.util.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit
 ) {
     val context = LocalContext.current
-
-    val viewModel: LoginViewModel = viewModel(
-        factory = LoginViewModelFactory(context)
-    )
-
+    val viewModel: LoginViewModel = viewModel(factory = LoginViewModelFactory(context))
     val uiState by viewModel.uiState.collectAsState()
     var passwordVisible by remember { mutableStateOf(false) }
 
@@ -96,6 +96,15 @@ fun LoginScreen(
                     }
                 )
 
+                Spacer(modifier = Modifier.height(12.dp))
+
+                DatePickerField(
+                    selectedDate = uiState.selectedDate,
+                    onDateSelected = { millis ->
+                        viewModel.onDateChange(millis)
+                    }
+                )
+
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Button(
@@ -128,6 +137,55 @@ fun LoginScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DatePickerField(
+    selectedDate: Long?,
+    onDateSelected: (Long) -> Unit
+) {
+    var showDialog by remember { mutableStateOf(false) }
+    val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale("es", "ES"))
+
+    OutlinedTextField(
+        value = selectedDate?.let { dateFormat.format(Date(it)) } ?: "",
+        onValueChange = {},
+        label = { Text("Fecha") },
+        modifier = Modifier.fillMaxWidth(),
+        readOnly = true,
+        trailingIcon = {
+            IconButton(onClick = { showDialog = true }) {
+                Icon(
+                    imageVector = Icons.Default.CalendarMonth,
+                    contentDescription = "Seleccionar fecha"
+                )
+            }
+        }
+    )
+
+    if (showDialog) {
+        DatePickerDialog(
+            onDismissRequest = { showDialog = false },
+            confirmButton = {
+                TextButton(onClick = { showDialog = false }) { Text("Aceptar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) { Text("Cancelar") }
+            }
+        ) {
+            val state = rememberDatePickerState(
+                initialSelectedDateMillis = selectedDate ?: System.currentTimeMillis()
+            )
+
+            DatePicker(state = state)
+
+            // Aplica el cambio de fecha cuando el usuario selecciona
+            LaunchedEffect(state.selectedDateMillis) {
+                state.selectedDateMillis?.let { onDateSelected(it) }
             }
         }
     }
