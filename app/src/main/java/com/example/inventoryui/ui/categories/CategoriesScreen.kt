@@ -3,16 +3,22 @@ package com.example.inventoryui.ui.categories
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.inventoryui.model.Category
 import com.example.inventoryui.viewmodel.CategoryViewModel
@@ -31,6 +37,7 @@ fun CategoriesScreen(
     val categories by viewModel.categories.collectAsState(initial = emptyList())
     var showAddDialog by remember { mutableStateOf(false) }
     var categoryNameInput by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         viewModel.loadCategories()
@@ -38,23 +45,87 @@ fun CategoriesScreen(
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(Icons.Default.Add, contentDescription = "Add Category")
+            FloatingActionButton(
+                onClick = { showAddDialog = true },
+                modifier = Modifier
+                    .height(56.dp)
+                    .padding(end = 16.dp, bottom = 16.dp),
+                shape = RoundedCornerShape(8.dp),
+                containerColor = Color.Black,
+                contentColor = Color.White
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Add Category",
+                    tint = Color.White
+                )
             }
         }
     ) { padding ->
-        LazyColumn(
+        Column(
             modifier = modifier
                 .padding(padding)
-                .padding(16.dp)
+                .padding( horizontal = 16.dp)
         ) {
-            items(categories) { category ->
-                CategoryRow(
-                    category = category,
-                    onClick = { onCategoryClick(category) },
-                    onDelete = { viewModel.deleteCategory(category.id!!.toLong()) }
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                placeholder = { Text("Buscar categorías...") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Buscar",
+                        tint = Color.White
+                    )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(8.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color(0xFF363636),
+                    unfocusedContainerColor = Color(0xFF363636),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    cursorColor = Color.White,
+                    focusedPlaceholderColor = Color(0xFFADADAD),
+                    unfocusedPlaceholderColor = Color(0xFFADADAD)
+                ),
+
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Normal
                 )
-                Divider()
+            )
+
+            if (categories.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No hay categorías disponibles",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(categories.filter { it.name.contains(searchQuery, ignoreCase = true) }) { category ->
+                        CategoryRow(
+                            category = category,
+                            onClick = { onCategoryClick(category) },
+                            onDelete = { viewModel.deleteCategory(category.id!!.toLong()) }
+                        )
+                        Divider()
+                    }
+                }
             }
         }
     }
@@ -113,11 +184,13 @@ fun CategoryRow(
                 contentDescription = category.name,
                 modifier = Modifier
                     .size(32.dp)
-                    .padding(end = 12.dp)
+                    .padding(end = 12.dp),
+                tint = Color.White
             )
             Text(
                 text = category.name,
                 style = MaterialTheme.typography.bodyLarge,
+                color = Color.White,
                 modifier = Modifier.align(Alignment.CenterVertically)
             )
         }

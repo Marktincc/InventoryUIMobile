@@ -17,7 +17,7 @@ import io.ktor.client.plugins.auth.providers.bearer
 import kotlinx.coroutines.flow.first
 
 object ApiClient {
-    internal const val BASE_URL = "http://192.168.1.14:8080"
+    internal const val BASE_URL = "http://192.168.1.13:8080"
 
     internal val client = HttpClient(Android) {
         install(ContentNegotiation) {

@@ -3,15 +3,20 @@ package com.example.inventoryui.ui.products
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.inventoryui.model.Product
 import com.example.inventoryui.viewmodel.ProductViewModel
@@ -33,16 +38,26 @@ fun ProductsScreen(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onAddProduct
+                onClick = onAddProduct,
+                modifier = Modifier
+                    .height(56.dp)
+                    .padding(end = 16.dp, bottom = 16.dp),
+                shape = RoundedCornerShape(8.dp),
+                containerColor = Color.Black,
+                contentColor = Color.White
             ) {
-                Icon(Icons.Default.Add, "Agregar Producto")
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Agregar Producto",
+                    tint = Color.White
+                )
             }
         }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .padding(paddingValues)
-                .padding(16.dp)
+                .padding( horizontal = 16.dp)
         ) {
             OutlinedTextField(
                 value = searchQuery,
@@ -54,10 +69,28 @@ fun ProductsScreen(
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Buscar"
+                        contentDescription = "Buscar",
+                        tint = Color.White
                     )
                 },
-                singleLine = true
+                singleLine = true,
+                shape = RoundedCornerShape(8.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color(0xFF363636),
+                    unfocusedContainerColor = Color(0xFF363636),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    cursorColor = Color.White,
+                    focusedPlaceholderColor = Color(0xFFADADAD),
+                    unfocusedPlaceholderColor = Color(0xFFADADAD)
+                ),
+
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Normal
+                )
             )
 
             if (products.isEmpty()) {

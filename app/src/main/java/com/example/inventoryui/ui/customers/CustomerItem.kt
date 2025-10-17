@@ -35,8 +35,8 @@ fun CustomerItem(
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            containerColor = Color(0xFF363636),
+            contentColor = Color.White
         )
     ) {
         Row(
@@ -50,7 +50,7 @@ fun CustomerItem(
                 Text(
                     text = "${customer.nombre} ${customer.apellidos}",
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = Color.White
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -75,7 +75,7 @@ fun CustomerItem(
             Icon(
                 imageVector = Icons.Default.Search, // puedes cambiar el ícono por otro más representativo
                 contentDescription = "Ver detalles",
-                tint = MaterialTheme.colorScheme.primary
+                tint = Color.White
             )
         }
     }

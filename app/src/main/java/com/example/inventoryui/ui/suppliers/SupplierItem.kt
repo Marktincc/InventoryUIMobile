@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.inventoryui.model.Supplier
 
@@ -24,8 +25,8 @@ fun SupplierItem(
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            containerColor = Color(0xFF363636),
+            contentColor = Color.White
         )
     ) {
         Row(
@@ -39,7 +40,7 @@ fun SupplierItem(
                 Text(
                     text = supplier.nombre,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = Color.White
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -60,7 +61,7 @@ fun SupplierItem(
             Icon(
                 imageVector = Icons.Default.Search, // puedes cambiar el ícono por otro más representativo
                 contentDescription = "Ver detalles",
-                tint = MaterialTheme.colorScheme.primary
+                tint = Color.White
             )
         }
     }

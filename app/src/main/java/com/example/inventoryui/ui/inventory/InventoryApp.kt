@@ -67,7 +67,7 @@ fun InventoryApp() {
             TopAppBar(
                 title = { Text("Inventory App", color = Color.White) },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF1A1A1A)
+                    containerColor = Color(0xFF141414)
                 ),
                 actions = {
                     IconButton(onClick = {
