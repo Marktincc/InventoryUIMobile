@@ -9,17 +9,23 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.inventoryui.model.Customer
+import com.example.inventoryui.viewmodel.CustomerViewModel
+import com.example.inventoryui.viewmodel.CustomerViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditCustomerScreen(
     customer: Customer?,
-    onBack: () -> Unit,
-    onSave: (Customer) -> Unit
+    onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    val viewModel: CustomerViewModel = viewModel(factory = CustomerViewModelFactory(context))
+
     var nombre by remember { mutableStateOf(customer?.nombre ?: "") }
     var apellidos by remember { mutableStateOf(customer?.apellidos ?: "") }
     var direccion by remember { mutableStateOf(customer?.direccion ?: "") }
@@ -131,7 +137,7 @@ fun EditCustomerScreen(
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedRole)
                     },
                     modifier = Modifier
-                        .menuAnchor()
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth(),
                     colors = textFieldColors,
                     shape = MaterialTheme.shapes.medium
@@ -179,7 +185,6 @@ fun EditCustomerScreen(
 
             Button(
                 onClick = {
-                    val admin = ""
                     val updatedCustomer = (customer ?: Customer(id = null, nombre = "", apellidos = "", direccion = "", correo = "", telefono = "", rol = "", estado = true)).copy(
                         id = customer?.id,
                         nombre = nombre,
@@ -191,7 +196,12 @@ fun EditCustomerScreen(
                         estado = estado,
                         password = if (password.isNotEmpty()) password else null
                     )
-                    onSave(updatedCustomer)
+                    if (customer == null) {
+                        viewModel.createCustomer(updatedCustomer)
+                    } else {
+                        customer.id?.let { viewModel.updateCustomer(it, updatedCustomer) }
+                    }
+                    onBack()
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(

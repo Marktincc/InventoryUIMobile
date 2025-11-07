@@ -10,7 +10,7 @@ class SupplierViewModelFactory(private val context: Context) : ViewModelProvider
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(SupplierViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return SupplierViewModel(SupplierRepository(context), ProductRepository(context)) as T
+            return SupplierViewModel(SupplierRepository(context), ProductRepository(context), context) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

@@ -186,14 +186,7 @@ fun LoginScreen(
                     }
                 }
 
-                uiState.errorMessage?.let { error ->
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = error,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -208,7 +201,7 @@ fun DatePickerField(
     onDateSelected: (Long) -> Unit
 ) {
     var showDialog by remember { mutableStateOf(false) }
-    val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale("es", "ES"))
+    val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.forLanguageTag("es-ES"))
 
     OutlinedTextField(
         value = selectedDate?.let { dateFormat.format(Date(it)) } ?: "",

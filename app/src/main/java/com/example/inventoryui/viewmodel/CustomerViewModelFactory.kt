@@ -9,7 +9,7 @@ class CustomerViewModelFactory(private val context: Context) : ViewModelProvider
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(CustomerViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return CustomerViewModel(CustomerRepository(context)) as T
+            return CustomerViewModel(CustomerRepository(context), context) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

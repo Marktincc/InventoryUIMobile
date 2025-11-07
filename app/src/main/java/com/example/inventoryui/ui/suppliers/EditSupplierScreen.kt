@@ -8,14 +8,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.inventoryui.model.Supplier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.inventoryui.viewmodel.SupplierViewModel
+import com.example.inventoryui.viewmodel.SupplierViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditSupplierScreen(
     supplier: Supplier,
-    onBack: () -> Unit,
-    onSave: (Supplier) -> Unit
+    onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    val viewModel: SupplierViewModel = viewModel(factory = SupplierViewModelFactory(context))
+
     var nombre by remember { mutableStateOf(supplier.nombre) }
     var nit by remember { mutableStateOf(supplier.nit) }
     var direccion by remember { mutableStateOf(supplier.direccion) }
@@ -25,7 +31,7 @@ fun EditSupplierScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Edit Supplier") },
+                title = { Text(if (supplier.id == 0) "Crear Proveedor" else "Editar Proveedor") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -89,17 +95,23 @@ fun EditSupplierScreen(
             
             Button(
                 onClick = {
-                    onSave(supplier.copy(
+                    val updatedSupplier = supplier.copy(
                         nombre = nombre,
                         nit = nit,
                         direccion = direccion,
                         telefono = telefono,
                         correo = correo
-                    ))
+                    )
+                    if (supplier.id == 0) {
+                        viewModel.createSupplier(updatedSupplier)
+                    } else {
+                        viewModel.updateSupplier(supplier.id.toLong(), updatedSupplier)
+                    }
+                    onBack()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Guardar Cambios")
+                Text(if (supplier.id == 0) "Crear Proveedor" else "Guardar Cambios")
             }
         }
     }

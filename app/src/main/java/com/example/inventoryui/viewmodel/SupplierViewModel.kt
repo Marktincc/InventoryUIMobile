@@ -1,17 +1,18 @@
 package com.example.inventoryui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.inventoryui.data.repository.SupplierRepository
 import com.example.inventoryui.data.repository.ProductRepository
 import com.example.inventoryui.model.Supplier
-import com.example.inventoryui.model.Product
+import es.dmoral.toasty.Toasty
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class SupplierViewModel(private val supplierRepository: SupplierRepository, private val productRepository: ProductRepository) : ViewModel() {
+class SupplierViewModel(private val supplierRepository: SupplierRepository, private val productRepository: ProductRepository, private val context: Context) : ViewModel() {
     private val _suppliers = MutableStateFlow<List<Supplier>>(emptyList())
     val suppliers = _suppliers.asStateFlow()
 
@@ -29,6 +30,7 @@ class SupplierViewModel(private val supplierRepository: SupplierRepository, priv
             } catch (e: Exception) {
                 e.printStackTrace()
                 _suppliers.value = emptyList()
+                Toasty.error(context, "Error al cargar proveedores: ${e.message}").show()
             }
         }
     }
@@ -40,6 +42,7 @@ class SupplierViewModel(private val supplierRepository: SupplierRepository, priv
             } catch (e: Exception) {
                 e.printStackTrace()
                 _selectedSupplier.value = null
+                Toasty.error(context, "Error al cargar proveedor: ${e.message}").show()
             }
         }
     }
@@ -53,8 +56,10 @@ class SupplierViewModel(private val supplierRepository: SupplierRepository, priv
             try {
                 supplierRepository.createSupplier(supplier)
                 loadSuppliers()
+                Toasty.success(context, "Proveedor creado con éxito").show()
             } catch (e: Exception) {
                 e.printStackTrace()
+                Toasty.error(context, "Error al crear proveedor: ${e.message}").show()
             }
         }
     }
@@ -65,8 +70,10 @@ class SupplierViewModel(private val supplierRepository: SupplierRepository, priv
                 supplierRepository.updateSupplier(id, supplier)
                 loadSuppliers()
                 _selectedSupplier.value = supplier.copy(id = id.toInt()) // Update selected supplier in ViewModel
+                Toasty.success(context, "Proveedor actualizado con éxito").show()
             } catch (e: Exception) {
                 e.printStackTrace()
+                Toasty.error(context, "Error al actualizar proveedor: ${e.message}").show()
             }
         }
     }
@@ -76,8 +83,10 @@ class SupplierViewModel(private val supplierRepository: SupplierRepository, priv
             try {
                 supplierRepository.deleteSupplier(id)
                 loadSuppliers()
+                Toasty.success(context, "Proveedor eliminado con éxito").show()
             } catch (e: Exception) {
                 e.printStackTrace()
+                Toasty.error(context, "Error al eliminar proveedor: ${e.message}").show()
             }
         }
     }

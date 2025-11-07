@@ -9,7 +9,7 @@ class CategoryViewModelFactory(private val context: Context) : ViewModelProvider
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(CategoryViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return CategoryViewModel(CategoryRepository(context)) as T
+            return CategoryViewModel(CategoryRepository(context), context) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

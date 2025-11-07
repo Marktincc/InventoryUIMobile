@@ -2,6 +2,7 @@ package com.example.inventoryui.ui.inventory
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -14,6 +15,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.inventoryui.data.SessionManager
+import com.example.inventoryui.model.Category
 import com.example.inventoryui.model.Customer
 import com.example.inventoryui.model.Product
 import com.example.inventoryui.ui.categories.CategoriesScreen
@@ -29,10 +32,9 @@ import com.example.inventoryui.viewmodel.CustomerViewModel
 import com.example.inventoryui.viewmodel.CustomerViewModelFactory
 import com.example.inventoryui.viewmodel.ProductViewModel
 import com.example.inventoryui.viewmodel.ProductViewModelFactory
-import com.example.inventoryui.ui.inventory.LocalNavController
+import com.example.inventoryui.viewmodel.CategoryViewModel
+import com.example.inventoryui.viewmodel.CategoryViewModelFactory
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
-import com.example.inventoryui.data.SessionManager
 
 data class BottomNavItem(
     val label: String,
@@ -47,10 +49,14 @@ fun InventoryApp() {
     var editingProduct by remember { mutableStateOf<Product?>(null) }
     var selectedCustomer by remember { mutableStateOf<Customer?>(null) }
     var editingCustomer by remember { mutableStateOf<Customer?>(null) }
+    var showAddCategoryDialog by remember { mutableStateOf(false) }
+    var categoryNameInput by remember { mutableStateOf("") }
+
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val productViewModel: ProductViewModel = viewModel(factory = ProductViewModelFactory(context))
     val customerViewModel: CustomerViewModel = viewModel(factory = CustomerViewModelFactory(context))
+    val categoryViewModel: CategoryViewModel = viewModel(factory = CategoryViewModelFactory(context))
 
     val items = listOf(
         BottomNavItem("Products", Icons.Default.Inventory2),
@@ -61,6 +67,24 @@ fun InventoryApp() {
     )
 
     val navController = LocalNavController.current
+
+    val textFieldColors = TextFieldDefaults.colors(
+        focusedContainerColor = Color(0xFF363636),
+        unfocusedContainerColor = Color(0xFF363636),
+        disabledContainerColor = Color(0xFF363636),
+        focusedTextColor = Color.White,
+        unfocusedTextColor = Color.White,
+        disabledTextColor = Color.LightGray,
+        cursorColor = Color.White,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        disabledIndicatorColor = Color.Transparent,
+        focusedLabelColor = Color.White,
+        unfocusedLabelColor = Color(0xFFADADAD),
+        disabledLabelColor = Color(0xFFADADAD),
+        focusedPlaceholderColor = Color(0xFFADADAD),
+        unfocusedPlaceholderColor = Color(0xFFADADAD)
+    )
 
     Scaffold(
         topBar = {
@@ -86,6 +110,21 @@ fun InventoryApp() {
                     }
                 }
             )
+        },
+        floatingActionButton = {
+            if (selectedScreen == "categories") {
+                FloatingActionButton(
+                    onClick = { showAddCategoryDialog = true },
+                    shape = RoundedCornerShape(8.dp),
+                    containerColor = Color.Black,
+                    contentColor = Color.White
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Add Category"
+                    )
+                }
+            }
         },
         bottomBar = {
             NavigationBar(
@@ -141,6 +180,8 @@ fun InventoryApp() {
                             unselectedTextColor = Color(0xFFADADAD),
                             indicatorColor = Color.Transparent // sin highlight pill
                         )
+
+
                     )
                 }
             }
@@ -153,17 +194,7 @@ fun InventoryApp() {
                         editingProduct != null -> {
                             EditProductScreen(
                                 product = editingProduct!!,
-                                onBack = { editingProduct = null },
-                                onSave = { product ->
-                                    if (editingProduct?.id == null) {
-                                        productViewModel.createProduct(product)
-                                    } else {
-                                        editingProduct?.id?.let { id ->
-                                            productViewModel.updateProduct(id, product)
-                                        }
-                                    }
-                                    editingProduct = null
-                                }
+                                onBack = { editingProduct = null }
                             )
                         }
                         selectedProduct != null -> {
@@ -205,25 +236,14 @@ fun InventoryApp() {
                     onBack = {}
                 )
                 "categories" -> CategoriesScreen(
-                    onCategoryClick = {},
-                    onAddCategory = {}
+                    onAddCategory = { showAddCategoryDialog = true }
                 )
                 "customers" -> {
                     when {
                         editingCustomer != null -> {
                             EditCustomerScreen(
                                 customer = editingCustomer,
-                                onBack = { editingCustomer = null },
-                                onSave = { customer ->
-                                    if (editingCustomer?.id == null) {
-                                        customerViewModel.createCustomer(customer)
-                                    } else {
-                                        editingCustomer?.id?.let { id ->
-                                            customerViewModel.updateCustomer(id, customer)
-                                        }
-                                    }
-                                    editingCustomer = null
-                                }
+                                onBack = { editingCustomer = null }
                             )
                         }
                         selectedCustomer != null -> {
@@ -251,5 +271,46 @@ fun InventoryApp() {
                 "date" -> DateScreen()
             }
         }
+    }
+
+    if (showAddCategoryDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddCategoryDialog = false },
+            title = { Text("Agregar Categoría", color = Color.White) },
+            text = {
+                OutlinedTextField(
+                    value = categoryNameInput,
+                    onValueChange = { categoryNameInput = it },
+                    label = { Text("Nombre de la categoría") },
+                    shape = RoundedCornerShape(8.dp),
+                    colors = textFieldColors
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (categoryNameInput.isNotBlank()) {
+                            categoryViewModel.createCategory(
+                                Category(
+                                    id = null,
+                                    name = categoryNameInput
+                                )
+                            )
+                            showAddCategoryDialog = false
+                            categoryNameInput = ""
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
+                ) {
+                    Text("Agregar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddCategoryDialog = false }) {
+                    Text("Cancelar", color = Color.White)
+                }
+            },
+            containerColor = Color(0xFF262626)
+        )
     }
 }

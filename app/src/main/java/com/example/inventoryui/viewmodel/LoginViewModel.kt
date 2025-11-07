@@ -7,6 +7,7 @@ import com.example.inventoryui.data.SessionManager
 import com.example.inventoryui.model.LoginResponse
 import com.example.inventoryui.network.UserRepository
 import com.example.inventoryui.ui.login.LoginUiState
+import es.dmoral.toasty.Toasty
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -33,7 +34,7 @@ class LoginViewModel(private val appContext: Context) : ViewModel() {
         val password = _uiState.value.password
 
         if (correo.isBlank() || password.isBlank()) {
-            _uiState.value = _uiState.value.copy(errorMessage = "Correo y contraseña son obligatorios")
+            Toasty.warning(appContext, "Correo y contraseña son obligatorios").show()
             return
         }
 
@@ -48,6 +49,7 @@ class LoginViewModel(private val appContext: Context) : ViewModel() {
                         success = true,
                         token = response.token
                     )
+                    Toasty.success(appContext, "Login Exitoso").show()
                     // Guardar fecha
                     SessionManager.saveLoginDate(appContext, _uiState.value.selectedDate)
                     onSuccess()
@@ -56,12 +58,14 @@ class LoginViewModel(private val appContext: Context) : ViewModel() {
                         isLoading = false,
                         errorMessage = response.message ?: "Error desconocido"
                     )
+                    Toasty.error(appContext, response.message ?: "Error desconocido").show()
                 }
             }.onFailure { throwable ->
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     errorMessage = throwable.localizedMessage ?: "Error desconocido"
                 )
+                Toasty.error(appContext, throwable.localizedMessage ?: "Error desconocido").show()
             }
         }
     }

@@ -28,8 +28,7 @@ import com.example.inventoryui.viewmodel.ProductViewModelFactory
 @Composable
 fun EditProductScreen(
     product: Product,
-    onBack: () -> Unit,
-    onSave: (Product) -> Unit
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val productViewModel: ProductViewModel = viewModel(
@@ -130,7 +129,7 @@ fun EditProductScreen(
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedCategory)
                     },
                     modifier = Modifier
-                        .menuAnchor()
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth(),
                     colors = textFieldColors,
                     shape = MaterialTheme.shapes.medium
@@ -165,7 +164,7 @@ fun EditProductScreen(
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedSupplier)
                     },
                     modifier = Modifier
-                        .menuAnchor()
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth(),
                     colors = textFieldColors,
                     shape = MaterialTheme.shapes.medium
@@ -208,25 +207,21 @@ fun EditProductScreen(
 
             Button(
                 onClick = {
-                    try {
-                        val productData = Product(
-                            id = product.id,
-                            nombreProducto = nombre,
-                            cantidad = cantidad.toIntOrNull() ?: 0,
-                            valor = valor.toIntOrNull() ?: 0,
-                            providerId = selectedSupplierId,
-                            categoriaId = selectedCategoryId
-                        )
+                    val productData = Product(
+                        id = product.id,
+                        nombreProducto = nombre,
+                        cantidad = cantidad.toIntOrNull() ?: 0,
+                        valor = valor.toIntOrNull() ?: 0,
+                        providerId = selectedSupplierId,
+                        categoriaId = selectedCategoryId
+                    )
 
-                        if (product.id == null) {
-                            productViewModel.createProduct(productData)
-                        } else {
-                            productViewModel.updateProduct(product.id, productData)
-                        }
-                        onBack()
-                    } catch (e: Exception) {
-                        // manejar error
+                    if (product.id == null) {
+                        productViewModel.createProduct(productData)
+                    } else {
+                        productViewModel.updateProduct(product.id, productData)
                     }
+                    onBack()
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
